@@ -1,0 +1,95 @@
+@baseUrl = http://localhost:5080
+@keycloakUrl = http://localhost:18080
+@realm = local-platform
+
+### Health
+GET {{baseUrl}}/healthz
+
+### Keycloak realm metadata
+GET {{keycloakUrl}}/realms/{{realm}}/.well-known/openid-configuration
+
+### Keycloak demo user token
+POST {{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id=iam-api-cli&grant_type=password&username=teacher-amy&password=LocalDemo123!
+
+### Catalog summary
+GET {{baseUrl}}/api/catalog
+
+### API Keycloak integration metadata
+GET {{baseUrl}}/api/integration/keycloak
+
+### Swagger OpenAPI JSON
+GET {{baseUrl}}/swagger/v1/swagger.json
+
+### Admin overview for custom management page
+GET {{baseUrl}}/api/admin/overview
+
+### Update demo account attributes in API lab state
+PATCH {{baseUrl}}/api/admin/accounts/teacher-amy
+Content-Type: application/json
+
+{
+  "displayName": "Teacher Amy",
+  "email": "teacher-amy@example.com",
+  "enabled": true,
+  "attributes": {
+    "tenant_id": "academy-north",
+    "resource_scope": "class:class-math-101",
+    "locale": "zh-TW",
+    "lab_note": "edited-from-admin-api"
+  }
+}
+
+### Reset API lab state
+POST {{baseUrl}}/api/admin/reset
+Content-Type: application/json
+
+{}
+
+### Accounts
+GET {{baseUrl}}/api/accounts
+
+### Account details with roles and effective permissions
+GET {{baseUrl}}/api/accounts/teacher-amy
+
+### RDBAC allow: teacher manages assigned class
+POST {{baseUrl}}/api/access/evaluate
+Content-Type: application/json
+
+{
+  "accountId": "teacher-amy",
+  "permissionId": "learning.classes.manage",
+  "tenantId": "academy-north",
+  "resourceType": "class",
+  "resourceId": "class-math-101"
+}
+
+### RDBAC deny: teacher tries another class
+POST {{baseUrl}}/api/access/evaluate
+Content-Type: application/json
+
+{
+  "accountId": "teacher-amy",
+  "permissionId": "learning.classes.manage",
+  "tenantId": "academy-north",
+  "resourceType": "class",
+  "resourceId": "class-science-201"
+}
+
+### Simulated downstream identity from IAM gateway
+GET {{baseUrl}}/api/me?tenantId=academy-north
+X-Demo-Account: parent-lee
+
+### Check current simulated account
+POST {{baseUrl}}/api/access/check-current
+Content-Type: application/json
+X-Demo-Account: parent-lee
+
+{
+  "permissionId": "learning.students.read",
+  "tenantId": "academy-north",
+  "resourceType": "student",
+  "resourceId": "student-001"
+}

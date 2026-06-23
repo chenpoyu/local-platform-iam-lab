@@ -1,0 +1,443 @@
+{
+  "realm": "local-platform",
+  "displayName": "Local Platform IAM Lab",
+  "displayNameHtml": "<strong>Local Platform IAM Lab</strong>",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "en",
+    "zh-TW"
+  ],
+  "defaultLocale": "zh-TW",
+  "loginTheme": "local-platform",
+  "accessTokenLifespan": 1800,
+  "ssoSessionIdleTimeout": 14400,
+  "ssoSessionMaxLifespan": 86400,
+  "offlineSessionIdleTimeout": 5184000,
+  "passwordPolicy": "length(8) and digits(1) and upperCase(1)",
+  "roles": {
+    "realm": [
+      {
+        "name": "platform-admin",
+        "description": "Full platform administration across realms and tenants."
+      },
+      {
+        "name": "ops-viewer",
+        "description": "Read-only operational and audit visibility."
+      },
+      {
+        "name": "tenant-admin",
+        "description": "Manage accounts and role assignments inside one tenant."
+      },
+      {
+        "name": "teacher",
+        "description": "Manage assigned classes and class-scoped student records."
+      },
+      {
+        "name": "parent",
+        "description": "Read student records through guardian relationships."
+      },
+      {
+        "name": "service-client",
+        "description": "Run approved machine-to-machine integration tasks."
+      }
+    ]
+  },
+  "groups": [
+    {
+      "name": "platform-admins",
+      "realmRoles": [
+        "platform-admin"
+      ]
+    },
+    {
+      "name": "ops-viewers",
+      "realmRoles": [
+        "ops-viewer"
+      ]
+    },
+    {
+      "name": "tenants",
+      "subGroups": [
+        {
+          "name": "academy-north",
+          "attributes": {
+            "tenant_id": [
+              "academy-north"
+            ]
+          },
+          "subGroups": [
+            {
+              "name": "tenant-admins",
+              "realmRoles": [
+                "tenant-admin"
+              ],
+              "attributes": {
+                "tenant_id": [
+                  "academy-north"
+                ]
+              }
+            },
+            {
+              "name": "teachers",
+              "realmRoles": [
+                "teacher"
+              ],
+              "attributes": {
+                "tenant_id": [
+                  "academy-north"
+                ]
+              }
+            },
+            {
+              "name": "parents",
+              "realmRoles": [
+                "parent"
+              ],
+              "attributes": {
+                "tenant_id": [
+                  "academy-north"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "academy-south",
+          "attributes": {
+            "tenant_id": [
+              "academy-south"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "local-platform-spa",
+      "name": "Local Platform SPA",
+      "description": "Public PKCE client for browser-based local labs.",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "protocol": "openid-connect",
+      "redirectUris": [
+        "http://localhost:3000/*",
+        "http://localhost:5080/*"
+      ],
+      "webOrigins": [
+        "http://localhost:3000",
+        "http://localhost:5080"
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "offline_access"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3000/*##http://localhost:5080/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "tenant_id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "tenant_id",
+            "claim.name": "tenant_id",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "resource_scope",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "resource_scope",
+            "claim.name": "resource_scope",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "groups",
+            "full.path": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "ops-console",
+      "name": "Operations Console",
+      "description": "Public PKCE client for operations UI examples.",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "protocol": "openid-connect",
+      "redirectUris": [
+        "http://localhost:9020/*"
+      ],
+      "webOrigins": [
+        "http://localhost:9020"
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:9020/*"
+      }
+    },
+    {
+      "clientId": "iam-api-cli",
+      "name": "IAM API CLI",
+      "description": "Local-only public client for token testing with demo users.",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "implicitFlowEnabled": false,
+      "protocol": "openid-connect",
+      "defaultClientScopes": [
+        "profile",
+        "roles",
+        "email"
+      ],
+      "protocolMappers": [
+        {
+          "name": "tenant_id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "tenant_id",
+            "claim.name": "tenant_id",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "resource_scope",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "resource_scope",
+            "claim.name": "resource_scope",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "groups",
+            "full.path": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "internal-admin",
+      "email": "internal-admin@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Internal",
+      "lastName": "Admin",
+      "groups": [
+        "/platform-admins"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "LocalDemo123!",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "lab_account_id": [
+          "acc-internal-admin"
+        ],
+        "locale": [
+          "zh-TW"
+        ]
+      }
+    },
+    {
+      "username": "ops-viewer",
+      "email": "ops-viewer@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Ops",
+      "lastName": "Viewer",
+      "groups": [
+        "/ops-viewers"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "LocalDemo123!",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "lab_account_id": [
+          "acc-ops-viewer"
+        ],
+        "locale": [
+          "en"
+        ]
+      }
+    },
+    {
+      "username": "academy-owner",
+      "email": "academy-owner@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Academy",
+      "lastName": "Owner",
+      "groups": [
+        "/tenants/academy-north/tenant-admins"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "LocalDemo123!",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "lab_account_id": [
+          "acc-academy-owner"
+        ],
+        "tenant_id": [
+          "academy-north"
+        ],
+        "locale": [
+          "zh-TW"
+        ]
+      }
+    },
+    {
+      "username": "teacher-amy",
+      "email": "teacher-amy@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Amy",
+      "lastName": "Teacher",
+      "groups": [
+        "/tenants/academy-north/teachers"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "LocalDemo123!",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "lab_account_id": [
+          "acc-teacher-amy"
+        ],
+        "tenant_id": [
+          "academy-north"
+        ],
+        "resource_scope": [
+          "class:class-math-101"
+        ],
+        "locale": [
+          "zh-TW"
+        ]
+      }
+    },
+    {
+      "username": "parent-lee",
+      "email": "parent-lee@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Lee",
+      "lastName": "Parent",
+      "groups": [
+        "/tenants/academy-north/parents"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "LocalDemo123!",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "lab_account_id": [
+          "acc-parent-lee"
+        ],
+        "tenant_id": [
+          "academy-north"
+        ],
+        "resource_scope": [
+          "student:student-001"
+        ],
+        "relationship": [
+          "guardian:student-001"
+        ],
+        "locale": [
+          "zh-TW"
+        ]
+      }
+    }
+  ]
+}

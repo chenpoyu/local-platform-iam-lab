@@ -1,0 +1,29 @@
+:root {
+  --local-platform-accent: #0f766e;
+  --local-platform-ink: #17202a;
+}
+
+.login-pf body {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.88)),
+    radial-gradient(circle at 20% 18%, rgba(15, 118, 110, 0.24), transparent 26rem),
+    radial-gradient(circle at 82% 72%, rgba(37, 99, 235, 0.18), transparent 28rem),
+    #f7faf9;
+}
+
+#kc-header-wrapper {
+  color: var(--local-platform-ink);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.pf-v5-c-login__main,
+.pf-c-login__main {
+  border-top: 4px solid var(--local-platform-accent);
+  box-shadow: 0 18px 42px rgba(23, 32, 42, 0.12);
+}
+
+.pf-v5-c-button.pf-m-primary,
+.pf-c-button.pf-m-primary {
+  background-color: var(--local-platform-accent);
+}

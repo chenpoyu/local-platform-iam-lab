@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>會員與權限管理台 | Local Platform IAM Lab</title>
+  <link rel="stylesheet" href="/admin/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-block">
+      <span class="eyebrow">IAM Lab Admin</span>
+      <h1>會員與權限管理台</h1>
+      <p>Local Platform IAM Lab</p>
+    </div>
+    <nav class="topnav" aria-label="外部連結">
+      <a href="/swagger">Swagger 文件</a>
+      <a href="/api/catalog">Catalog API</a>
+      <a id="keycloakAdminLink" href="http://localhost:18080/admin">Keycloak 管理</a>
+    </nav>
+  </header>
+
+  <main class="admin-shell">
+    <section class="summary-grid" id="summaryGrid" aria-label="管理摘要"></section>
+
+    <section class="workspace">
+      <aside class="account-list" aria-label="會員目錄">
+        <div class="panel-heading directory-heading">
+          <div>
+            <h2>會員目錄</h2>
+            <span id="accountCountLabel" class="microcopy">載入中</span>
+          </div>
+          <button id="refreshBtn" type="button" class="secondary">重新整理</button>
+        </div>
+
+        <label class="search-box">
+          <span class="sr-only">搜尋會員</span>
+          <input id="accountSearch" type="search" autocomplete="off" placeholder="搜尋名稱、帳號、Email">
+        </label>
+
+        <div id="accountList" class="account-results"></div>
+      </aside>
+
+      <section class="member-workspace">
+        <section class="panel member-hero" aria-label="目前選取會員">
+          <div class="member-title">
+            <div id="memberAvatar" class="avatar" aria-hidden="true">--</div>
+            <div class="member-copy">
+              <span id="memberRealm" class="eyebrow">未選取</span>
+              <h2 id="selectedAccountName">請選擇會員</h2>
+              <div id="selectedAccountMeta" class="identity-line"></div>
+            </div>
+          </div>
+
+          <div class="member-actions">
+            <button id="quickBlockBtn" type="button" class="danger-secondary">加入黑名單</button>
+            <button id="quickUnblockBtn" type="button" class="secondary hidden">解除封鎖</button>
+            <button id="resetBtn" type="button" class="secondary">重設 Demo 資料</button>
+          </div>
+
+          <div id="statusStrip" class="status-strip"></div>
+        </section>
+
+        <section class="operation-tabs" aria-label="管理操作">
+          <button type="button" data-panel="profile" class="tab-button active">會員資料</button>
+          <button type="button" data-panel="blacklist" class="tab-button">黑名單</button>
+          <button type="button" data-panel="roles" class="tab-button">角色與權限</button>
+          <button type="button" data-panel="relationships" class="tab-button">資源關聯</button>
+          <button type="button" data-panel="access" class="tab-button">授權測試</button>
+        </section>
+
+        <section id="panel-profile" class="panel operation-panel active" aria-label="會員資料">
+          <div class="panel-heading">
+            <div>
+              <h2>會員資料</h2>
+              <span id="selectedAccountBadge" class="microcopy">未選取帳號</span>
+            </div>
+          </div>
+
+          <form id="accountForm" class="form-grid">
+            <label>
+              顯示名稱
+              <input id="displayNameInput" name="displayName" autocomplete="off">
+            </label>
+            <label>
+              電子郵件
+              <input id="emailInput" name="email" autocomplete="off">
+            </label>
+            <label>
+              帳號 ID
+              <input id="accountIdInput" autocomplete="off" readonly>
+            </label>
+            <label class="toggle-line">
+              <input id="enabledInput" type="checkbox" name="enabled">
+              啟用此會員
+            </label>
+            <label class="wide">
+              屬性
+              <textarea id="attributesInput" rows="7" spellcheck="false"></textarea>
+            </label>
+            <div class="actions wide">
+              <button type="submit">儲存會員資料</button>
+            </div>
+          </form>
+        </section>
+
+        <section id="panel-blacklist" class="panel operation-panel" aria-label="黑名單">
+          <div class="panel-heading">
+            <div>
+              <h2>黑名單</h2>
+              <span id="blacklistStatusLabel" class="microcopy">未選取會員</span>
+            </div>
+          </div>
+
+          <form id="blacklistForm" class="form-grid">
+            <label class="wide">
+              封鎖原因
+              <input id="blacklistReasonInput" autocomplete="off" placeholder="manual-block">
+            </label>
+            <div id="blacklistImpact" class="impact-box wide"></div>
+            <div class="actions wide">
+              <button id="blockBtn" type="submit" class="danger">加入黑名單</button>
+              <button id="unblockBtn" type="button" class="secondary">解除封鎖</button>
+            </div>
+          </form>
+        </section>
+
+        <section id="panel-roles" class="panel operation-panel" aria-label="角色與權限">
+          <div class="split-panel">
+            <div>
+              <div class="panel-heading">
+                <div>
+                  <h2>目前角色</h2>
+                  <span id="roleCountLabel" class="microcopy">0 筆</span>
+                </div>
+              </div>
+              <div id="roleList" class="entity-list"></div>
+            </div>
+
+            <div>
+              <div class="panel-heading">
+                <div>
+                  <h2>指派角色</h2>
+                  <span id="roleScopeHint" class="microcopy">選擇角色後套用範圍</span>
+                </div>
+              </div>
+              <form id="assignmentForm" class="form-grid compact">
+                <label>
+                  會員
+                  <select id="assignmentAccount"></select>
+                </label>
+                <label>
+                  角色
+                  <select id="assignmentRole"></select>
+                </label>
+                <label>
+                  租戶
+                  <select id="assignmentTenant"></select>
+                </label>
+                <label>
+                  資源類型
+                  <input id="assignmentResourceType" list="resourceTypeOptions" placeholder="class">
+                </label>
+                <label>
+                  資源 ID
+                  <input id="assignmentResourceId" placeholder="class-math-101">
+                </label>
+                <div class="actions">
+                  <button type="submit">套用角色</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="permission-section">
+            <div class="panel-heading">
+              <div>
+                <h2>有效權限</h2>
+                <span id="permissionCountLabel" class="microcopy">0 筆</span>
+              </div>
+            </div>
+            <div id="permissionList" class="permission-table"></div>
+          </div>
+        </section>
+
+        <section id="panel-relationships" class="panel operation-panel" aria-label="資源關聯">
+          <div class="split-panel">
+            <div>
+              <div class="panel-heading">
+                <div>
+                  <h2>目前關聯</h2>
+                  <span id="relationshipCountLabel" class="microcopy">0 筆</span>
+                </div>
+              </div>
+              <div id="relationshipList" class="entity-list"></div>
+            </div>
+
+            <div>
+              <div class="panel-heading">
+                <div>
+                  <h2>建立關聯</h2>
+                  <span class="microcopy">guardian、instructor、owner</span>
+                </div>
+              </div>
+              <form id="relationshipForm" class="form-grid compact">
+                <label>
+                  會員
+                  <select id="relationshipAccount"></select>
+                </label>
+                <label>
+                  關聯
+                  <input id="relationshipRelation" list="relationshipOptions" value="guardian">
+                </label>
+                <label>
+                  租戶
+                  <select id="relationshipTenant"></select>
+                </label>
+                <label>
+                  資源類型
+                  <input id="relationshipResourceType" list="resourceTypeOptions" value="student">
+                </label>
+                <label>
+                  資源 ID
+                  <input id="relationshipResourceId" value="student-001">
+                </label>
+                <div class="actions">
+                  <button type="submit">建立關聯</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <section id="panel-access" class="panel operation-panel" aria-label="授權測試">
+          <div class="panel-heading">
+            <div>
+              <h2>授權測試</h2>
+              <span id="decisionBadge" class="badge">尚未執行</span>
+            </div>
+          </div>
+
+          <div id="presetList" class="preset-list"></div>
+
+          <form id="accessForm" class="form-grid">
+            <label>
+              會員
+              <select id="accessAccount"></select>
+            </label>
+            <label>
+              權限
+              <select id="accessPermission"></select>
+            </label>
+            <label>
+              租戶
+              <select id="accessTenant"></select>
+            </label>
+            <label>
+              資源類型
+              <input id="accessResourceType" list="resourceTypeOptions" value="class">
+            </label>
+            <label>
+              資源 ID
+              <input id="accessResourceId" value="class-math-101">
+            </label>
+            <div class="actions">
+              <button type="submit">執行檢查</button>
+            </div>
+          </form>
+
+          <div id="accessResultSummary" class="decision-panel hidden"></div>
+          <pre id="accessResult" class="result-box"></pre>
+        </section>
+      </section>
+
+      <aside class="task-rail" aria-label="常用操作">
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>常用任務</h2>
+          </div>
+          <div id="taskList" class="task-list"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Lab 展示</h2>
+          </div>
+          <div id="showcaseList" class="showcase-list"></div>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <datalist id="resourceTypeOptions">
+    <option value="class"></option>
+    <option value="student"></option>
+    <option value="tenant"></option>
+  </datalist>
+  <datalist id="relationshipOptions">
+    <option value="guardian"></option>
+    <option value="instructor"></option>
+    <option value="owner"></option>
+  </datalist>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="/admin/app.js"></script>
+</body>
+</html>
